@@ -13,8 +13,9 @@ public class Venda {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private Long carroId;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "veiculo_id")
+    private Veiculo veiculo;
 
     @Column(nullable = false, length = 100)
     private String cliente;
@@ -33,12 +34,12 @@ public class Venda {
         this.id = id;
     }
 
-    public Long getCarroId() {
-        return carroId;
+    public Veiculo getVeiculo() {
+        return veiculo;
     }
 
-    public void setCarroId(Long carroId) {
-        this.carroId = carroId;
+    public void setVeiculo(Veiculo veiculo) {
+        this.veiculo = veiculo;
     }
 
     public String getCliente() {
@@ -67,6 +68,6 @@ public class Venda {
 
     @Override
     public String toString() {
-        return "venda #" + id + " do carro #" + carroId + " para " + cliente + " por R$ " + valor;
+        return "venda #" + id + " do " + veiculo.nomeCompleto() + " para " + cliente + " por R$ " + valor;
     }
 }

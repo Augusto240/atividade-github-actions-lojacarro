@@ -24,7 +24,6 @@ public class RequisicaoLogFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(RequisicaoLogFilter.class);
     private static final Pattern ID_VALIDO = Pattern.compile("[A-Za-z0-9-]{1,64}");
-    private static final Pattern NUMERO = Pattern.compile("\\d{1,18}");
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -34,10 +33,6 @@ public class RequisicaoLogFilter extends OncePerRequestFilter {
         String rota = montarRota(request);
 
         MDC.put("requestId", requestId);
-        String usuarioId = request.getHeader("X-Usuario-Id");
-        if (usuarioId != null && NUMERO.matcher(usuarioId).matches()) {
-            MDC.put("usuario", "#" + usuarioId);
-        }
         response.setHeader(HEADER_REQUEST_ID, requestId);
         log.info("--> {} de {}", rota, request.getRemoteAddr());
 

@@ -2,8 +2,8 @@ package br.org.edu.ifrn.lojacarro.services;
 
 import br.org.edu.ifrn.lojacarro.dto.LogOperacaoDTO;
 import br.org.edu.ifrn.lojacarro.model.AcaoAuditoria;
+import br.org.edu.ifrn.lojacarro.model.Usuario;
 import br.org.edu.ifrn.lojacarro.rabbitmq.Enviar;
-import br.org.edu.ifrn.lojacarro.security.UsuarioIdentificado;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -24,10 +24,14 @@ public class RegistroDeOperacoes {
         this.enviar = enviar;
     }
 
-    public void registrar(AcaoAuditoria acao, UsuarioIdentificado usuario, Long registroId, String descricao) {
-        log.debug("[{}] {} por {}: {}", acao.getModulo(), acao, usuario.descricao(), descricao);
-        auditoriaService.registrar(acao, usuario.descricao(), descricao);
+    public void registrar(AcaoAuditoria acao, Usuario usuario, Long registroId, String descricao) {
+        String quem = usuario == null ? "visitante" : usuario.descricao();
+        Long usuarioId = usuario == null ? null : usuario.getId();
+        String usuarioNome = usuario == null ? null : usuario.getNome();
+
+        log.info("[{}] {} por {}: {}", acao.getModulo(), acao, quem, descricao);
+        auditoriaService.registrar(acao, quem, descricao);
         enviar.enviarMensagem(new LogOperacaoDTO(acao.getModulo(), acao.name(), LocalDateTime.now().withNano(0),
-                usuario.id(), usuario.nome(), registroId, descricao, MDC.get("requestId")));
+                usuarioId, usuarioNome, registroId, descricao, MDC.get("requestId")));
     }
 }

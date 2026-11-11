@@ -24,7 +24,7 @@ class EnviarTest {
 
     @Test
     void rabbitForaDoArNaoDerrubaQuemChamou(CapturedOutput output) {
-        Enviar enviar = new Enviar(foraDoAr, objectMapper, "augusto_erick");
+        Enviar enviar = new Enviar(foraDoAr, objectMapper, "augusto");
         LogOperacaoDTO operacao = new LogOperacaoDTO("CARRO", "CARRO_CRIADO", LocalDateTime.now(), 2L, "Maria", 1L,
                 "carro #1 Toyota Corolla 2024", "abc");
 
@@ -35,7 +35,7 @@ class EnviarTest {
 
     @Test
     void consultaDeLogsSemRabbitDa503() {
-        ConsultaLogs consulta = new ConsultaLogs(foraDoAr, objectMapper, "augusto_erick");
+        ConsultaLogs consulta = new ConsultaLogs(foraDoAr, objectMapper, "augusto");
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> consulta.ultimasOperacoes(10));
 

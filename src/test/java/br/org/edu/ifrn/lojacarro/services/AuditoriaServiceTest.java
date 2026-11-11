@@ -33,17 +33,17 @@ class AuditoriaServiceTest {
 
     @Test
     void primeiroRegistroDevePartirDoHashInicial() {
-        RegistroAuditoria registro = auditoriaService.registrar(AcaoAuditoria.CARRO_CRIADO, "Marta", "Cadastrou Caio");
+        RegistroAuditoria registro = auditoriaService.registrar(AcaoAuditoria.VEICULO_CRIADO, "Marta", "Cadastrou Caio");
 
         assertEquals(AuditoriaService.HASH_INICIAL, registro.getHashAnterior());
         assertEquals(64, registro.getHash().length());
-        assertEquals("CARRO_CRIADO", registro.getAcao());
+        assertEquals("VEICULO_CRIADO", registro.getAcao());
     }
 
     @Test
     void cadaRegistroApontaParaOHashDoAnterior() {
-        RegistroAuditoria primeiro = auditoriaService.registrar(AcaoAuditoria.CARRO_CRIADO, "Marta", "Cadastrou Caio");
-        RegistroAuditoria segundo = auditoriaService.registrar(AcaoAuditoria.CARRO_CRIADO, "Marta", "Gol");
+        RegistroAuditoria primeiro = auditoriaService.registrar(AcaoAuditoria.VEICULO_CRIADO, "Marta", "Cadastrou Caio");
+        RegistroAuditoria segundo = auditoriaService.registrar(AcaoAuditoria.VEICULO_CRIADO, "Marta", "Gol");
 
         assertEquals(primeiro.getHash(), segundo.getHashAnterior());
         assertNotEquals(primeiro.getHash(), segundo.getHash());
@@ -118,9 +118,9 @@ class AuditoriaServiceTest {
     }
 
     private void registrarTres() {
-        auditoriaService.registrar(AcaoAuditoria.CARRO_CRIADO, "Marta", "Cadastrou Caio");
-        auditoriaService.registrar(AcaoAuditoria.CARRO_ATUALIZADO, "Marta", "Caio virou gerente");
-        auditoriaService.registrar(AcaoAuditoria.CARRO_EXCLUIDO, "Marta", "Excluiu Caio");
+        auditoriaService.registrar(AcaoAuditoria.VEICULO_CRIADO, "Marta", "Cadastrou Caio");
+        auditoriaService.registrar(AcaoAuditoria.VEICULO_ATUALIZADO, "Marta", "Caio virou gerente");
+        auditoriaService.registrar(AcaoAuditoria.VEICULO_DESATIVADO, "Marta", "Excluiu Caio");
     }
 
     private static class BancoEmMemoria implements RegistroAuditoriaRepository {
