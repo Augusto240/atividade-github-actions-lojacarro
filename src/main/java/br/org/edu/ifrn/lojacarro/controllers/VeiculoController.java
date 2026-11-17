@@ -6,12 +6,14 @@ import br.org.edu.ifrn.lojacarro.dto.VeiculoResponse;
 import br.org.edu.ifrn.lojacarro.model.SituacaoVeiculo;
 import br.org.edu.ifrn.lojacarro.services.AgendamentoService;
 import br.org.edu.ifrn.lojacarro.services.VeiculoService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @RestController
+@Tag(name = "2. Catalogo publico")
 @RequestMapping("/veiculos")
 public class VeiculoController {
 

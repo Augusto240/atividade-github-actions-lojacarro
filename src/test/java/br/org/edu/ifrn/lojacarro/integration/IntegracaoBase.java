@@ -52,20 +52,16 @@ abstract class IntegracaoBase {
     }
 
     ResultActions cadastrarVeiculo(String token, MockMultipartFile foto) throws Exception {
-        var requisicao = multipart("/admin/veiculos");
+        String dados = """
+                {"marca": "Honda", "modelo": "Civic", "anoFabricacao": 2021, "anoModelo": 2022, "cor": "Prata",
+                 "quilometragem": 30000, "combustivel": "FLEX", "transmissao": "AUTOMATICA", "preco": 125000}
+                """;
+        var requisicao = multipart("/admin/veiculos")
+                .file(new MockMultipartFile("dados", "", "application/json", dados.getBytes()));
         if (foto != null) {
             requisicao.file(foto);
         }
-        requisicao.param("marca", "Honda")
-                .param("modelo", "Civic")
-                .param("anoFabricacao", "2021")
-                .param("anoModelo", "2022")
-                .param("cor", "Prata")
-                .param("quilometragem", "30000")
-                .param("combustivel", "FLEX")
-                .param("transmissao", "AUTOMATICA")
-                .param("preco", "125000")
-                .header("Authorization", "Bearer " + token);
+        requisicao.header("Authorization", "Bearer " + token);
         return mvc.perform(requisicao);
     }
 

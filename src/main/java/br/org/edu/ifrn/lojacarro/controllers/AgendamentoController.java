@@ -6,6 +6,7 @@ import br.org.edu.ifrn.lojacarro.model.AcaoAuditoria;
 import br.org.edu.ifrn.lojacarro.model.Usuario;
 import br.org.edu.ifrn.lojacarro.services.AgendamentoService;
 import br.org.edu.ifrn.lojacarro.services.RegistroDeOperacoes;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@Tag(name = "5. Agendamentos (cliente)")
 @RequestMapping("/agendamentos")
 public class AgendamentoController {
 

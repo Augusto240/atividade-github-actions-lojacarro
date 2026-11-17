@@ -9,6 +9,7 @@ import br.org.edu.ifrn.lojacarro.model.Usuario;
 import br.org.edu.ifrn.lojacarro.security.JwtTokenProvider;
 import br.org.edu.ifrn.lojacarro.services.RegistroDeOperacoes;
 import br.org.edu.ifrn.lojacarro.services.UsuarioService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
+@Tag(name = "1. Login e cadastro")
 @RequestMapping("/auth")
 public class AuthController {
 

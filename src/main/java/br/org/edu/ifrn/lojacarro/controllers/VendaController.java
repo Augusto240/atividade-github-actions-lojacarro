@@ -6,6 +6,7 @@ import br.org.edu.ifrn.lojacarro.model.Usuario;
 import br.org.edu.ifrn.lojacarro.model.Venda;
 import br.org.edu.ifrn.lojacarro.services.RegistroDeOperacoes;
 import br.org.edu.ifrn.lojacarro.services.VendaService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@Tag(name = "7. Bonus - Vendas")
 @RequestMapping("/vendas")
 public class VendaController {
 

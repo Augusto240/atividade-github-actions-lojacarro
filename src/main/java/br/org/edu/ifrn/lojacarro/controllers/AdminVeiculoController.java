@@ -8,6 +8,7 @@ import br.org.edu.ifrn.lojacarro.model.SituacaoVeiculo;
 import br.org.edu.ifrn.lojacarro.model.Usuario;
 import br.org.edu.ifrn.lojacarro.services.RegistroDeOperacoes;
 import br.org.edu.ifrn.lojacarro.services.VeiculoService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @RestController
+@Tag(name = "4. Veiculos (admin)")
 @RequestMapping("/admin/veiculos")
 public class AdminVeiculoController {
 
@@ -41,8 +43,8 @@ public class AdminVeiculoController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public VeiculoResponse cadastrar(@Valid @ModelAttribute VeiculoRequest dados,
-                                     @RequestParam(value = "foto", required = false) MultipartFile foto,
+    public VeiculoResponse cadastrar(@Valid @RequestPart("dados") VeiculoRequest dados,
+                                     @RequestPart(value = "foto", required = false) MultipartFile foto,
                                      @AuthenticationPrincipal Usuario usuario) {
         VeiculoResponse veiculo = veiculoService.cadastrar(dados, foto);
         operacoes.registrar(AcaoAuditoria.VEICULO_CRIADO, usuario, veiculo.id(), "Cadastrou o " + veiculo.nome());
@@ -59,7 +61,7 @@ public class AdminVeiculoController {
 
     @PostMapping(value = "/{id}/fotos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public VeiculoResponse adicionarFoto(@PathVariable Long id,
-                                         @RequestParam(value = "foto", required = false) MultipartFile foto,
+                                         @RequestPart(value = "foto", required = false) MultipartFile foto,
                                          @AuthenticationPrincipal Usuario usuario) {
         VeiculoResponse veiculo = veiculoService.adicionarFoto(id, foto);
         operacoes.registrar(AcaoAuditoria.FOTO_ADICIONADA, usuario, id, "Nova foto no " + veiculo.nome());

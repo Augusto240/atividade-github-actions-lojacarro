@@ -7,6 +7,7 @@ import br.org.edu.ifrn.lojacarro.model.Usuario;
 import br.org.edu.ifrn.lojacarro.rabbitmq.ConsultaLogs;
 import br.org.edu.ifrn.lojacarro.services.RegistroDeOperacoes;
 import br.org.edu.ifrn.lojacarro.services.UsuarioService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@Tag(name = "7. Bonus - ADM e logs")
 @RequestMapping("/adm")
 public class AdmController {
 

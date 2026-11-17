@@ -1,6 +1,7 @@
 package br.org.edu.ifrn.lojacarro.controllers;
 
 import br.org.edu.ifrn.lojacarro.services.ArmazenamentoFotos;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.Duration;
 
 @RestController
+@Tag(name = "3. Fotos")
 public class ImagemController {
 
     private final ArmazenamentoFotos armazenamento;

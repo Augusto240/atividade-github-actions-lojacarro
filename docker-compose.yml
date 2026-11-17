@@ -44,31 +44,12 @@ services:
       - ./logs/lojacarro-log:/app/dados
     restart: unless-stopped
 
-  usuarios-api:
-    build: ../lojacarro-usuarios-api
-    container_name: usuarios-api
-    depends_on:
-      mysql:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/usuarios?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
-      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
-      RABBITMQ_SENHA: ${RABBITMQ_SENHA:-senha-local}
-    ports:
-      - "8081:8081"
-    volumes:
-      - ./logs/usuarios-api:/app/logs
-
   lojacarro-api:
     build: .
     container_name: lojacarro-api
     depends_on:
       mysql:
         condition: service_healthy
-      usuarios-api:
-        condition: service_started
       rabbitmq:
         condition: service_healthy
     environment:
@@ -77,19 +58,22 @@ services:
       BD_USER: root
       BD_PASS: root
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/josecarro?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
-      USUARIOS_API_URL: http://usuarios-api:8081
+      JWT_SECRET: ${JWT_SECRET:-segredo-local-do-docker-compose}
+      ADMIN_SENHA_INICIAL: ${ADMIN_SENHA_INICIAL:-admin123}
+      PASTA_IMAGENS: /app/IMG
+      TZ: America/Sao_Paulo
       RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
       RABBITMQ_SENHA: ${RABBITMQ_SENHA:-senha-local}
     ports:
       - "8080:8080"
     volumes:
       - ./logs/lojacarro:/app/logs
+      - ./IMG:/app/IMG
 
   frontend:
     build: ../lojacarro-frontend
     container_name: lojacarro-frontend
     depends_on:
       - lojacarro-api
-      - usuarios-api
     ports:
       - "4200:80"

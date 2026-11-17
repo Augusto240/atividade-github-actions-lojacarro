@@ -34,3 +34,6 @@ build/
 
 ### Logs da aplicacao ###
 logs/
+
+### Fotos enviadas pelo sistema ###
+IMG/
