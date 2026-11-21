@@ -6,6 +6,6 @@ RUN mvn -B -DskipTests clean package
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
-COPY --from=build /app/target/augusto.war app.war
+COPY --from=build /app/target/augusto.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.war"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
