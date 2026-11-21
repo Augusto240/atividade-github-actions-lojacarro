@@ -100,16 +100,6 @@ class ModulosBonusIntegrationTest extends IntegracaoBase {
     }
 
     @Test
-    void auditoriaGuardaAsOperacoesEContinuaIntegra() throws Exception {
-        String admin = tokenAdmin();
-
-        mvc.perform(get("/auditoria").header("Authorization", "Bearer " + admin))
-                .andExpect(status().isOk());
-        mvc.perform(get("/auditoria/integridade").header("Authorization", "Bearer " + admin))
-                .andExpect(jsonPath("$.integra").value(true));
-    }
-
-    @Test
     void logsDoAdmSemRabbitMqDa503() throws Exception {
         mvc.perform(get("/adm/logs").header("Authorization", "Bearer " + tokenAdmin()))
                 .andExpect(status().isServiceUnavailable());

@@ -75,18 +75,6 @@ CREATE TABLE lancamento (
   PRIMARY KEY (id)
 );
 
-CREATE TABLE auditoria (
-  id bigint NOT NULL AUTO_INCREMENT,
-  acao varchar(40) NOT NULL,
-  responsavel varchar(150) NOT NULL,
-  detalhes varchar(1000) NOT NULL,
-  data_hora datetime(6) NOT NULL,
-  hash_anterior varchar(64) NOT NULL,
-  hash varchar(64) NOT NULL,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_auditoria_hash (hash)
-);
-
 INSERT INTO usuario (nome, email, senha, telefone, perfil, criado_em) VALUES
   ('Administrador', 'admin@lojacarro.com', '$2a$10$EqS6aCLGuH6s/m.aIuadYOCAphhkL0.DQa2VRHVh9D/SShXw5OsCy', NULL, 'ADMINISTRADOR', NOW()),
   ('Maria Oliveira', 'maria@email.com', '$2a$10$UsHJDA/d4Fh9WJUr9EGtsuI3lYirWodk0dm5MkedR3faLhBaLSZEu', '84999990001', 'CLIENTE', NOW()),

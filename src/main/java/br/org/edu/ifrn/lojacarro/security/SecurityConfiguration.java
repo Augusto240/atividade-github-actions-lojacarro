@@ -44,9 +44,8 @@ public class SecurityConfiguration {
                         .requestMatchers("/auth/**", "/imagens/**", "/boas-vindas", "/error").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/veiculos/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/logs").permitAll()
                         .requestMatchers(HttpMethod.POST, "/agendamentos").hasRole("CLIENTE")
-                        .requestMatchers("/admin/**", "/adm/**", "/vendas/**", "/contabilidade/**", "/auditoria/**")
+                        .requestMatchers("/admin/**", "/adm/**", "/vendas/**", "/contabilidade/**")
                         .hasRole("ADMINISTRADOR")
                         .anyRequest().authenticated())
                 .exceptionHandling(erros -> erros

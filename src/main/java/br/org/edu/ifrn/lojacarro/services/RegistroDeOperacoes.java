@@ -16,11 +16,9 @@ public class RegistroDeOperacoes {
 
     private static final Logger log = LoggerFactory.getLogger(RegistroDeOperacoes.class);
 
-    private final AuditoriaService auditoriaService;
     private final Enviar enviar;
 
-    public RegistroDeOperacoes(AuditoriaService auditoriaService, Enviar enviar) {
-        this.auditoriaService = auditoriaService;
+    public RegistroDeOperacoes(Enviar enviar) {
         this.enviar = enviar;
     }
 
@@ -30,7 +28,6 @@ public class RegistroDeOperacoes {
         String usuarioNome = usuario == null ? null : usuario.getNome();
 
         log.info("[{}] {} por {}: {}", acao.getModulo(), acao, quem, descricao);
-        auditoriaService.registrar(acao, quem, descricao);
         enviar.enviarMensagem(new LogOperacaoDTO(acao.getModulo(), acao.name(), LocalDateTime.now().withNano(0),
                 usuarioId, usuarioNome, registroId, descricao, MDC.get("requestId")));
     }
