@@ -1,102 +1,288 @@
 # LojaCarro
 
-API da loja de carros que venho fazendo na disciplina. Spring Boot com Java 17.
+Trabalho final de Desenvolvimento Web para Nuvem. E o back da LojaCarro, uma loja de carros onde o cliente ve o
+catalogo, escolhe um veiculo e agenda um test drive de 30 minutos. O administrador cadastra os veiculos com fotos e
+cuida dos agendamentos.
 
 Autor: Jose Augusto
 
-O projeto esta dividido em 4 repositorios:
+O projeto tem 3 repositorios:
 
-- lojacarro (este): o back, com os modulos de carro, vendas, test drive, contabilidade e ADM
-- lojacarro-usuarios-api: o modulo de usuarios
-- lojacarro-log: o modulo de log, que recebe tudo pelo RabbitMQ
-- lojacarro-frontend: as telas em Angular
+- **lojacarro** (este): a API em Spring Boot, entregue como um unico `.jar`
+- **lojacarro-frontend**: as telas em Angular
+- **lojacarro-log**: o microsservico que recebe os logs pelo RabbitMQ
 
-## Modulos
+## 1. O que o sistema faz
 
-Cada modulo tem o seu CRUD (listar, buscar, cadastrar, editar e excluir):
+- Catalogo publico com busca por marca/modelo e filtro de preco e ano
+- Cadastro de cliente e login com JWT (perfis ADMINISTRADOR e CLIENTE)
+- Cadastro de veiculos com foto obrigatoria (JPG, PNG ou WebP de ate 5 MB), edicao e exclusao logica
+- Agendamento de test drive de 30 minutos, das 07h as 20h, sem deixar dois clientes no mesmo horario
+- O cliente ve e cancela so os agendamentos dele
+- O administrador filtra os agendamentos por dia, veiculo e situacao e marca como realizado
+- Toda operacao vira um log que vai pelo RabbitMQ para o microsservico de log
+- Extras: vendas, contabilidade e cadastro de administradores
 
-- Carros: `/carro`
-- Vendas: `/vendas` (carro, cliente, valor e data)
-- Test Drive: `/test-drives` (carro, cliente, data e hora, observacao)
-- Contabilidade: `/contabilidade` (lancamentos de RECEITA ou DESPESA)
-- ADM: `/adm/administradores` (nome e e-mail) e `/adm/logs`
-- Usuarios: fica na lojacarro-usuarios-api
+## 2. Tecnologias
 
-Para cadastrar, editar ou excluir precisa mandar o id do usuario no header `X-Usuario-Id`. A LojaCarro pergunta o
-nome dele para a API de usuarios e usa esse nome nos logs. Consultar funciona sem o header.
+- Java 17, Spring Boot 3.5 (Web, Data JPA, Security, Validation)
+- JWT com a biblioteca jjwt e senha com BCrypt
+- MySQL 8 (H2 nos testes)
+- RabbitMQ (amqp-client)
+- Swagger/OpenAPI com springdoc
+- JUnit 5, Mockito, MockMvc e JaCoCo
+- Angular 22 no front, com testes em Vitest
 
-## Logs pelo RabbitMQ
+## 3. Arquitetura
 
-Toda operacao de qualquer modulo vira uma mensagem na fila `augusto_erick`, que o lojacarro-log le e salva. A
-mensagem e o DTO `LogOperacaoDTO` em JSON:
-
-```json
-{
-  "modulo": "VENDAS",
-  "operacao": "VENDA_CRIADA",
-  "dataHora": "2026-11-04T14:08:41",
-  "usuarioId": 2,
-  "usuarioNome": "Maria Oliveira",
-  "registroId": 1,
-  "descricao": "venda #1 do carro #1 para Ana Souza por R$ 145000.00",
-  "requestId": "39097a1c"
-}
+```mermaid
+flowchart LR
+    navegador[Navegador] --> front[Angular<br/>lojacarro-frontend]
+    front -->|REST + JWT| api[API Spring Boot<br/>augusto.jar]
+    api --> banco[(MySQL)]
+    api --> img[/Pasta IMG<br/>fotos dos veiculos/]
+    api -->|"LogOperacaoDTO em JSON, fila augusto"| rabbit[[RabbitMQ]]
+    rabbit --> log[lojacarro-log<br/>microsservico]
+    log --> arquivo[/operacoes.log/]
+    api -.->|"ADM pede os ultimos logs e espera a resposta"| rabbit
 ```
 
-O ADM e o unico que vai e volta: em `GET /adm/logs` ele manda um pedido para o modulo de log pelo RabbitMQ e fica
-esperando a resposta com as ultimas operacoes salvas (usando `replyTo` e `correlationId`). Se o modulo de log nao
-responder em 5 segundos da 504.
+Dentro da API cada coisa fica na sua camada:
 
-O RabbitMQ configurado e o do professor (15.228.215.36, usuario `aluno`). A senha nao fica no codigo: ela vem da
-variavel `RABBITMQ_SENHA` (e a que o professor passou em aula). Host e usuario tambem podem ser trocados com
-`RABBITMQ_HOST` e `RABBITMQ_USUARIO`. Se o RabbitMQ cair a operacao e salva do mesmo
-jeito, so fica um erro no log.
+| Pasta | O que tem |
+|---|---|
+| `controllers` | recebe a requisicao HTTP e devolve a resposta, sem regra de negocio |
+| `services` | as regras (conflito de horario, foto valida, BCrypt...) |
+| `repository` | acesso ao banco com Spring Data JPA |
+| `model` | as entidades do banco |
+| `dto` | o que entra e o que sai da API (a senha nunca sai) |
+| `security` | JWT, filtro do token e regras de acesso por perfil |
+| `exception` | transforma os erros em respostas HTTP com mensagem |
+| `rabbitmq` | envio dos logs e consulta do ADM |
 
-Alem disso tudo vai pros arquivos da pasta `logs/` e as operacoes tambem ficam na tabela `auditoria`, que guarda o
-hash do registro anterior (`GET /auditoria/integridade` mostra se alguem mexeu direto no banco).
+### Diagrama entidade-relacionamento
 
-## Banco para teste
+```mermaid
+erDiagram
+    USUARIO ||--o{ AGENDAMENTO : "agenda"
+    VEICULO ||--o{ AGENDAMENTO : "recebe"
+    VEICULO ||--|{ FOTO_VEICULO : "tem"
+    VEICULO ||--o{ VENDA : "vendido em"
 
-O script `banco/script-teste.sql` cria as tabelas de todos os modulos e ja coloca dados de exemplo (carros, vendas,
-test drives, lancamentos, administradores e usuarios):
+    USUARIO {
+        bigint id PK
+        varchar nome
+        varchar email UK
+        varchar senha "hash BCrypt"
+        varchar telefone
+        enum perfil "ADMINISTRADOR ou CLIENTE"
+        datetime criado_em
+    }
+    VEICULO {
+        bigint id PK
+        varchar marca
+        varchar modelo
+        int ano_fabricacao
+        int ano_modelo
+        varchar cor
+        int quilometragem
+        enum combustivel
+        enum transmissao
+        decimal preco
+        varchar descricao
+        enum situacao "DISPONIVEL, VENDIDO ou INATIVO"
+    }
+    FOTO_VEICULO {
+        bigint id PK
+        bigint veiculo_id FK
+        varchar arquivo UK "nome UUID na pasta IMG"
+        varchar tipo
+        bigint tamanho
+        bit principal
+    }
+    AGENDAMENTO {
+        bigint id PK
+        bigint cliente_id FK
+        bigint veiculo_id FK
+        datetime inicio
+        datetime fim "inicio + 30 min"
+        enum situacao "CONFIRMADO, CANCELADO ou REALIZADO"
+        datetime criado_em
+    }
+    VENDA {
+        bigint id PK
+        bigint veiculo_id FK
+        varchar cliente
+        decimal valor
+        date data_venda
+    }
+    LANCAMENTO {
+        bigint id PK
+        varchar descricao
+        enum tipo "RECEITA ou DESPESA"
+        decimal valor
+        date data
+    }
+```
+
+As chaves estrangeiras impedem agendamento de veiculo ou cliente que nao existe. O e-mail e unico. O veiculo nunca e
+apagado de verdade (so fica INATIVO), assim os agendamentos e vendas antigos continuam apontando para ele.
+
+### Regras do agendamento
+
+- O carro precisa estar DISPONIVEL, a data nao pode ter passado e o horario tem que caber entre 07:00 e 20:00
+  (o ultimo comeco possivel e 19:30)
+- Dois horarios batem quando `inicio existente < meu fim` e `fim existente > meu inicio`. Se bater, a API responde
+  **409**. So os CONFIRMADOS contam, entao cancelar libera o horario na hora
+- Para dois clientes nao pegarem o mesmo horario ao mesmo tempo, o veiculo e lido com `SELECT ... FOR UPDATE`
+  (`@Lock(PESSIMISTIC_WRITE)`). O segundo espera o primeiro terminar e ja enxerga o horario ocupado
+- So da para cancelar agendamento futuro. O cliente so cancela o dele, o administrador cancela qualquer um
+
+### Seguranca
+
+- Sem token a API responde 401, com o perfil errado responde 403
+- O cadastro publico sempre cria CLIENTE, mesmo que mandem `"perfil": "ADMINISTRADOR"`
+- A foto e conferida pelos primeiros bytes do arquivo (nao pela extensao) e salva com nome UUID
+- Senha, token e segredos nao aparecem em log nem em resposta
+- CORS liberado so para as origens de `CORS_ORIGENS`
+- Os segredos vem de variaveis de ambiente
+
+## 4. Rodando o back
+
+Precisa de Java 17 e de um MySQL rodando.
 
 ```
-mysql -u root -p < banco/script-teste.sql
+./mvnw clean package
+SERVER=dev BD_NAME=josecarro BD_USER=root BD_PASS=root java -jar target/augusto.jar
 ```
 
-Ele cria os bancos `usuarios` e `josecarro`. Para rodar no perfil prod, troque `josecarro` por `carros` no script.
-Atencao: o script apaga e recria as tabelas, entao e so para teste.
+A API sobe em http://localhost:8080 e a documentacao dos endpoints fica em
+**http://localhost:8080/swagger-ui.html** (o botao Authorize recebe o token do login).
 
-## Rodando
+As fotos vao para a pasta `IMG`, criada do lado do `.jar` (fora dele, porque o `.jar` nao pode ser alterado com o
+sistema rodando).
 
-Com Docker, deixando os 4 repositorios na mesma pasta:
+Com Docker da para subir tudo junto (MySQL, RabbitMQ, modulo de log, API e front), deixando os 3 repositorios na
+mesma pasta:
 
 ```
 docker compose up --build
 ```
 
-Assim usa um RabbitMQ local. Para usar o do professor, passando a senha dele:
+Front em http://localhost:4200, API em http://localhost:8080 e painel do RabbitMQ em http://localhost:15672.
+
+## 5. Rodando o front
+
+Fica no repositorio `lojacarro-frontend`. Com a API rodando:
 
 ```
-RABBITMQ_HOST=15.228.215.36 RABBITMQ_SENHA=senha_do_professor docker compose up --build
+npm install
+npm start
 ```
 
-O front abre em http://localhost:4200 e o painel do RabbitMQ local em http://localhost:15672 (aluno / senha-local). O
-que o modulo de log salvou fica em `logs/lojacarro-log/operacoes.log`.
+Abre em http://localhost:4200. O `proxy.conf.json` manda o que comeca com `/api` para a porta 8080.
 
-Sem Docker precisa subir antes a API de usuarios e o modulo de log. Depois:
+## 6. Banco de dados
+
+O Hibernate cria as tabelas sozinho (`ddl-auto=update`). Para comecar com dados de exemplo tem o script
+`banco/script-teste.sql`, que recria o banco `josecarro` com as tabelas e os usuarios de demonstracao:
 
 ```
-./mvnw clean package
-SERVER=dev BD_NAME=josecarro BD_USER=root BD_PASS=root RABBITMQ_SENHA=senha_do_professor java -jar target/augusto.war
+mysql -u root -p < banco/script-teste.sql
 ```
 
-No `dev` o banco vem de `BD_NAME`, `BD_USER` e `BD_PASS`. No `prod` e o banco `carros` com o usuario `augusto`.
+Ele apaga o banco antes, entao e so para teste. Os veiculos sao cadastrados pela tela ou pelo Swagger, porque cada um
+precisa de foto.
 
-## Testes
+## 7. Variaveis de ambiente
+
+| Variavel | Para que serve | Padrao |
+|---|---|---|
+| `SERVER` | perfil: `dev` ou `prod` | obrigatoria |
+| `BD_HOST` | host do MySQL (prod) | `localhost` |
+| `BD_NAME` | nome do banco | `carros` no prod |
+| `BD_USER` / `BD_PASS` | usuario e senha do MySQL | obrigatorias |
+| `JWT_SECRET` | segredo que assina os tokens | obrigatoria no prod |
+| `ADMIN_EMAIL` / `ADMIN_SENHA_INICIAL` | cria o primeiro administrador se o banco nao tiver nenhum | `admin@lojacarro.com` / sem senha no prod |
+| `CORS_ORIGENS` | enderecos do front que podem chamar a API | `http://localhost:4200` |
+| `PASTA_IMAGENS` | onde salvar as fotos | `IMG` |
+| `RABBITMQ_HOST` / `RABBITMQ_USUARIO` / `RABBITMQ_SENHA` | RabbitMQ do professor | `15.228.215.36` / `aluno` / sem senha |
+
+Exemplo do prod:
+
+```
+SERVER=prod BD_USER=augusto BD_PASS=... JWT_SECRET=... ADMIN_SENHA_INICIAL=... RABBITMQ_SENHA=... java -jar augusto.jar
+```
+
+Sem `JWT_SECRET` a aplicacao nem sobe no prod.
+
+## 8. Testes
 
 ```
 ./mvnw clean verify
 ```
 
-Nos testes a API de usuarios e o RabbitMQ sao simulados, entao rodam sem eles. O JaCoCo cobra 80% de cobertura.
+Roda 69 testes (42 unitarios com JUnit 5 e Mockito, 27 de integracao com MockMvc e H2) e o JaCoCo exige pelo menos
+80% de cobertura. O relatorio fica em `target/site/jacoco/index.html`. Os cenarios testados e os resultados estao em
+[docs/testes.md](docs/testes.md).
+
+No front: `npx ng test --watch=false --coverage` (19 testes com Vitest).
+
+## 9. Endereco publicado
+
+Vai ser na AWS do professor. Os enderecos entram aqui depois da publicacao.
+
+## 10. Usuarios de demonstracao
+
+Criados pelo `banco/script-teste.sql`. Sao so para teste, nao valem para producao:
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Administrador | admin@lojacarro.com | admin123 |
+| Cliente | maria@email.com | cliente123 |
+| Cliente | joao@email.com | cliente123 |
+
+## Endpoints principais
+
+A lista completa esta no Swagger. Resumo:
+
+| Metodo | Rota | Quem pode |
+|---|---|---|
+| POST | `/auth/cadastro` | todo mundo (cria CLIENTE) |
+| POST | `/auth/login` | todo mundo |
+| GET | `/veiculos?busca=&precoMin=&precoMax=&anoMin=&anoMax=` | todo mundo |
+| GET | `/veiculos/{id}` | todo mundo |
+| GET | `/veiculos/{id}/horarios?data=` | todo mundo |
+| GET | `/imagens/{arquivo}` | todo mundo |
+| POST | `/agendamentos` | CLIENTE |
+| GET | `/agendamentos/meus` | logado |
+| PATCH | `/agendamentos/{id}/cancelar` | dono do agendamento ou ADMINISTRADOR |
+| GET, POST, PUT, DELETE | `/admin/veiculos` | ADMINISTRADOR |
+| POST, DELETE | `/admin/veiculos/{id}/fotos` | ADMINISTRADOR |
+| PATCH | `/admin/veiculos/{id}/vendido` e `/reativar` | ADMINISTRADOR |
+| GET | `/admin/agendamentos?data=&veiculoId=&situacao=` | ADMINISTRADOR |
+| PATCH | `/admin/agendamentos/{id}/realizado` | ADMINISTRADOR |
+| CRUD | `/vendas`, `/contabilidade`, `/adm/administradores` | ADMINISTRADOR |
+| GET | `/adm/logs` | ADMINISTRADOR |
+
+## Logs pelo RabbitMQ
+
+Toda operacao (login, cadastro de veiculo, agendamento, cancelamento...) vira uma mensagem na fila `augusto`. A
+mensagem e o DTO `LogOperacaoDTO` em JSON:
+
+```json
+{
+  "modulo": "AGENDAMENTO",
+  "operacao": "AGENDAMENTO_CRIADO",
+  "dataHora": "2026-11-21T10:00:12",
+  "usuarioId": 2,
+  "usuarioNome": "Maria Oliveira",
+  "registroId": 1,
+  "descricao": "Test drive do Honda Civic EXL 2022 em 2026-11-22T10:00",
+  "requestId": "39097a1c"
+}
+```
+
+O ADM e o unico que vai e volta: em `GET /adm/logs` ele manda um pedido pela fila e espera a resposta do
+`lojacarro-log` com as ultimas operacoes (usando `replyTo` e `correlationId`). Se o RabbitMQ cair, a operacao e salva
+do mesmo jeito e so fica um erro no log da API.

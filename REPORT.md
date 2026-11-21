@@ -33,6 +33,6 @@ Depois corrigi o teste voltando o valor correto, fiz um novo push e o workflow p
 4. Verificar que o workflow passa e o merge e permitido.
 
 ## Como simular falha
-Edite um teste (por exemplo em `CarroServiceTest`) e altere um valor esperado para falhar.
-Exemplo: troque o `assertEquals(2, resultado.size())` por `assertEquals(3, resultado.size())` e faca push.
+Edite um teste (por exemplo em `AgendamentoServiceTest`) e altere um valor esperado para falhar.
+Exemplo: troque o `assertEquals(26, horarios.size())` por `assertEquals(27, horarios.size())` e faca push.
 Depois, reverta a mudanca e faca um novo push.
