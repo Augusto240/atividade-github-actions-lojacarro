@@ -200,13 +200,13 @@ precisa de foto.
 |---|---|---|
 | `SERVER` | perfil: `dev` ou `prod` | obrigatoria |
 | `BD_HOST` | host do MySQL (prod) | `localhost` |
-| `BD_NAME` | nome do banco | `carros` no prod |
+| `BD_NAME` | nome do banco | `augusto` no prod |
 | `BD_USER` / `BD_PASS` | usuario e senha do MySQL | obrigatorias |
 | `JWT_SECRET` | segredo que assina os tokens | obrigatoria no prod |
 | `ADMIN_EMAIL` / `ADMIN_SENHA_INICIAL` | cria o primeiro administrador se o banco nao tiver nenhum | `admin@lojacarro.com` / sem senha no prod |
-| `CORS_ORIGENS` | enderecos do front que podem chamar a API | `http://localhost:4200` |
+| `CORS_ORIGENS` | enderecos do front que podem chamar a API (aceita `*` na porta) | `http://localhost:*` |
 | `PASTA_IMAGENS` | onde salvar as fotos | `IMG` |
-| `RABBITMQ_HOST` / `RABBITMQ_USUARIO` / `RABBITMQ_SENHA` | RabbitMQ do professor | `15.228.215.36` / `aluno` / sem senha |
+| `RABBITMQ_HOST` / `RABBITMQ_USUARIO` / `RABBITMQ_SENHA` | RabbitMQ | `localhost` / `aluno` / sem senha |
 
 Exemplo do prod:
 
@@ -230,7 +230,16 @@ No front: `npx ng test --watch=false --coverage` (19 testes com Vitest).
 
 ## 9. Endereco publicado
 
-Vai ser na AWS do professor. Os enderecos entram aqui depois da publicacao.
+Na EC2 do professor, tudo na mesma maquina (back, front, MySQL e RabbitMQ):
+
+- Front: http://18.231.138.24:4200
+- API: http://18.231.138.24:8080 (Swagger em `/swagger-ui.html`)
+
+Na EC2 o MySQL e o RabbitMQ ficam em `localhost` (usuario `aluno`, banco `augusto`). O back vai como `augusto.jar`, o
+modulo de log como `lojacarro-log.jar` e o front como um `.zip` com os arquivos do `ng build`, servido por qualquer
+servidor de arquivos (`python3 -m http.server 4200`). O front usa rotas com `#` (`/#/veiculos`), entao nao precisa
+configurar nada no servidor, e chama a API no mesmo endereco, na porta 8080. Para criar o banco e os usuarios de
+demonstracao na EC2 tem o `banco/script-aws.sql`.
 
 ## 10. Usuarios de demonstracao
 

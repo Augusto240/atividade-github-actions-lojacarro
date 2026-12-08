@@ -63,7 +63,7 @@ public class SecurityConfiguration {
     @Bean
     public CorsConfigurationSource corsConfigurationSource(@Value("${cors.origens}") List<String> origens) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(origens);
+        config.setAllowedOriginPatterns(origens);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Request-Id"));
         config.setExposedHeaders(List.of("X-Request-Id"));
