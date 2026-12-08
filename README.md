@@ -159,6 +159,13 @@ SERVER=dev BD_NAME=josecarro BD_USER=root BD_PASS=root java -jar target/augusto.
 A API sobe em http://localhost:8080 e a documentacao dos endpoints fica em
 **http://localhost:8080/swagger-ui.html** (o botao Authorize recebe o token do login).
 
+O modulo de log (`lojacarro-log.jar`) roda separado, na porta **8081**: ele escuta a fila do RabbitMQ e mostra as
+ultimas operacoes em `http://localhost:8081/logs`.
+
+Na entrega as credenciais do servidor ficam no arquivo `src/main/resources/entrega.properties`, que esta no
+`.gitignore`: ele so entra no `.jar` gerado para a entrega e nunca vai para o GitHub. Sem esse arquivo tudo vem das
+variaveis de ambiente abaixo.
+
 As fotos vao para a pasta `IMG`, criada do lado do `.jar` (fora dele, porque o `.jar` nao pode ser alterado com o
 sistema rodando).
 
@@ -198,7 +205,7 @@ precisa de foto.
 
 | Variavel | Para que serve | Padrao |
 |---|---|---|
-| `SERVER` | perfil: `dev` ou `prod` | obrigatoria |
+| `SERVER` | perfil: `dev` ou `prod` | `prod` |
 | `BD_HOST` | host do MySQL (prod) | `localhost` |
 | `BD_NAME` | nome do banco | `augusto` no prod |
 | `BD_USER` / `BD_PASS` | usuario e senha do MySQL | obrigatorias |
