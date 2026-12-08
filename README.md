@@ -230,16 +230,8 @@ No front: `npx ng test --watch=false --coverage` (19 testes com Vitest).
 
 ## 9. Endereco publicado
 
-Na EC2 do professor, tudo na mesma maquina (back, front, MySQL e RabbitMQ):
-
-- Front: http://18.231.138.24:4200
-- API: http://18.231.138.24:8080 (Swagger em `/swagger-ui.html`)
-
-Na EC2 o MySQL e o RabbitMQ ficam em `localhost` (usuario `aluno`, banco `augusto`). O back vai como `augusto.jar`, o
-modulo de log como `lojacarro-log.jar` e o front como um `.zip` com os arquivos do `ng build`, servido por qualquer
-servidor de arquivos (`python3 -m http.server 4200`). O front usa rotas com `#` (`/#/veiculos`), entao nao precisa
-configurar nada no servidor, e chama a API no mesmo endereco, na porta 8080. Para criar o banco e os usuarios de
-demonstracao na EC2 tem o `banco/script-aws.sql`.
+Publicado na EC2 da disciplina. O endereco e a configuracao do servidor sao apresentados na demonstracao e nao ficam
+no repositorio.
 
 ## 10. Usuarios de demonstracao
 
