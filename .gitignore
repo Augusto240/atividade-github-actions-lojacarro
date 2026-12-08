@@ -37,3 +37,6 @@ logs/
 
 ### Fotos enviadas pelo sistema ###
 IMG/
+
+### Credenciais do servidor (so vao no jar da entrega) ###
+src/main/resources/entrega.properties

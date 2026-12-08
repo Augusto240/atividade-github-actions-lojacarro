@@ -40,6 +40,8 @@ services:
       RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
       RABBITMQ_SENHA: ${RABBITMQ_SENHA:-senha-local}
       ARQUIVO_OPERACOES: /app/dados/operacoes.log
+    ports:
+      - "8081:8081"
     volumes:
       - ./logs/lojacarro-log:/app/dados
     restart: unless-stopped
